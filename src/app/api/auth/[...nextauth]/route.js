@@ -20,7 +20,7 @@ export const authOptions = {
         
                if (!existingUser) {
           // 🔥 Check if the incoming Google email is your specific administrative handle
-          const isAdminEmail = user.email === "aditya.133131.kumar@gmail.com";
+          const isAdminEmail = user.email === "thedoorstepgurukul@gmail.com";
 
           await User.create({
             name: user.name,
