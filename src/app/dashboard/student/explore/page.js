@@ -39,7 +39,7 @@ function StudentTuitionDiscoveryFeedContent() {
     "Not found the city I live"
   ];
 
-  const adminPhoneNo = "918809499019";
+  const adminPhoneNo = "919369626289";
   const adminMsg = encodeURIComponent("Hello Doorstep Gurukul, I want to inquire about booking a premium home tuition demo.");
   const adminWhatsappUrl = `https://wa.me{adminPhoneNo}?text=${adminMsg}`;
 

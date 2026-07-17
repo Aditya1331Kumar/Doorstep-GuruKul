@@ -168,7 +168,7 @@ function TutorVisibilityCheckoutContent() {
           <div className="w-full max-w-sm bg-slate-900 border border-slate-800 p-5 rounded-3xl shadow-2xl relative space-y-4">
             <button type="button" onClick={() => setShowContactDesk(false)} className="absolute top-4 right-4 text-slate-500 hover:text-white transition"><X className="w-5 h-5 border border-slate-700 bg-slate-800 rounded-lg p-0.5" /></button>
             <div className="space-y-1 text-center"><h3 className="text-base font-black text-white uppercase tracking-wider">Need Assistance? ⚡</h3><p className="text-xs text-slate-500 leading-normal max-w-[240px] mx-auto">Connect directly with our support help centers.</p></div>
-            <div className="grid grid-cols-1 font-sans"><a href="tel:+918809499019" className="w-full h-11 border border-slate-700 bg-slate-800 text-white font-black text-xs uppercase rounded-xl flex items-center justify-center gap-2 no-underline"><PhoneCall className="w-3.5 h-3.5 text-amber-500" /> <span>Call Admin Helpline</span></a></div>
+            <div className="grid grid-cols-1 font-sans"><a href="tel:+919369626289" className="w-full h-11 border border-slate-700 bg-slate-800 text-white font-black text-xs uppercase rounded-xl flex items-center justify-center gap-2 no-underline"><PhoneCall className="w-3.5 h-3.5 text-amber-500" /> <span>Call Admin Helpline</span></a></div>
           </div>
         </div>
       )}

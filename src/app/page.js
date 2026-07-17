@@ -14,7 +14,7 @@ export default function Home() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Core administrative routing contacts channels
-  const phoneNo = "918809499019";
+  const phoneNo = "919369626289";
   const customMsg = encodeURIComponent("Hello Doorstep Gurukul, I want to inquire about your system and workings.");
   const whatsappUrl = `https://wa.me/{phoneNo}?text=${customMsg}`;
 

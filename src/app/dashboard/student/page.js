@@ -45,7 +45,7 @@ function StudentDashboardMainContent() {
   const [errorMessage, setErrorMessage] = useState("");
 
   // Target communication contacts configurations
-  const adminPhoneNo = "918809499019";
+  const adminPhoneNo = "919369626289";
   const adminMsg = encodeURIComponent("Hello DoorStep GuruKuL Support, I want to inquire about my child's assignment progress logs.");
   const adminWhatsappUrl = `https://wa.me{adminPhoneNo}?text=${adminMsg}`;
 

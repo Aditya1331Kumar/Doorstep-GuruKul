@@ -43,9 +43,9 @@ function TutorDashboardConsoleContent() {
   const [isActionLoading, setIsActionLoading] = useState(false);
 
   // Administrative contact constants channels
-  const adminPhoneNo = "918809499019";
-  const adminMsg = encodeURIComponent("Hello Doorstep Gurukul, I want to inquire about my tutor account parameters.");
-  const adminWhatsappUrl = `https://wa.me{adminPhoneNo}?text=${adminMsg}`;
+  const adminPhoneNo = "919369626289";
+  const adminMsg = encodeURIComponent("Hello Doorstep Gurukul, I want to inquire about my tutor account details.");
+  const adminWhatsappUrl = `https://wa.me/{adminPhoneNo}?text=${adminMsg}`;
 
     // ========================================================
   // 📝 REGISTRY FORM INPUT INTAKE SUB-FORMS PROPERTIES HOOKS
