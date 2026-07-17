@@ -31,11 +31,11 @@ function StudentTuitionDiscoveryFeedContent() {
   // ✅ ENHANCED: Dedicated Live Area Dropdown Filter State
   const [selectedAreaFilter, setSelectedAreaFilter] = useState("ALL");
 
-  const regionalHubAreas = [
-    "City 1", "City 2", "City 3", "City 4", "City 5", "City 6", "City 7", "City 8", "City 9", "City 10",
-    "City 11", "City 12", "City 13", "City 14", "City 15", "City 16", "City 17", "City 18", "City 19", "City 20",
-    "City 21", "City 22", "City 23", "City 24", "City 25", "City 26", "City 27", "City 28", "City 29", "City 30",
-    "City 31", "City 32", "City 33", "City 34", "City 35", "City 36", "City 37", "City 38", "City 39", "City 40",
+    const regionalHubAreas = [
+    "Gomti Nagar or Extension", "Jankipuram or Extension", "Kalyanpur", "Vikas Nagar", "Aminabad", "Near IIM Road", "Kaiserbagh", "Ashiyana", "TranspotNagar", "Amausi",
+    "Aliganj", "TedhiPuliya", "Indranagar", "HazratGanj", "Khurram Nagar", "Telibagh", "CharBagh", "RajajiPuram", "Sushant Golf City", "Vrindavan Yojna",
+    "Chinhat", "Kamta", "MahaNagar", "Kapurthala", "Nirala Nagar", "Chowk", "Aishbagh", "LDA Colony", "Patrakarpuram", "Thakurganj",
+    "Eldeco Green", "HussainGanj", "Sarojini Nagar", "Kursi Road", "Shaheed Path", "Alambagh", "Kanpur Road", "BKT", "Vibhuti Khand ", "Vinay Khand",
     "Not found the city I live"
   ];
 

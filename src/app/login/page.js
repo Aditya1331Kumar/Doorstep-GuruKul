@@ -9,7 +9,7 @@ export default function Login() {
         {/* Title and Branding */}
         <div className="text-center space-y-1">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Welcome to <span className="text-amber-500">Gurukul</span>
+            Welcome to <span className="text-amber-500">DoorStep Gurukul</span>
           </h2>
           <p className="text-zinc-400 text-xs sm:text-sm">
             Sign in to access your dashboard system seamlessly.
@@ -33,7 +33,7 @@ export default function Login() {
 
         {/* Security Footnote */}
         <p className="text-center text-[11px] sm:text-xs text-zinc-500 max-w-[280px] mx-auto leading-normal">
-          By clicking above, you securely pass encrypted social metrics verified directly via Google auth protocols.
+          By clicking above, you securely pass encrypted social metrics will be verified directly via Google auth protocols.
         </p>
 
       </div>

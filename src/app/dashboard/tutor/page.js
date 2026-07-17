@@ -15,7 +15,7 @@ export default function DoorStepGurukulTutorManagementDashboardTerminalMainPage(
     <Suspense fallback={
       <div className="min-h-screen bg-[#070b13] text-white flex flex-col items-center justify-center font-mono uppercase text-xs tracking-widest gap-2">
         <div className="w-10 h-10 rounded-xl border-2 border-amber-500 border-t-transparent animate-spin" />
-        <p>Assembling DoorStep GuruKuL Tutor HQ...</p>
+        <p>Assembling DoorStep GuruKuL Tutor Dashboard</p>
       </div>
     }>
       <TutorDashboardConsoleContent />
@@ -119,7 +119,7 @@ function TutorDashboardConsoleContent() {
     return (
       <div className="min-h-screen bg-[#070b13] text-white flex flex-col items-center justify-center gap-4 antialiased select-none">
         <div className="w-12 h-12 rounded-2xl border-4 border-amber-500 border-t-transparent animate-spin" />
-        <p className="text-xs font-mono tracking-widest text-slate-400 uppercase animate-pulse">Assembling DoorStep GuruKuL Command Deck...</p>
+        <p className="text-xs font-mono tracking-widest text-slate-400 uppercase animate-pulse">Assembling DoorStep GuruKuL Tutor Dashboard...</p>
       </div>
     );
   }
@@ -135,9 +135,9 @@ function TutorDashboardConsoleContent() {
           ======================================================== */}
       <header className="w-full max-w-5xl mx-auto bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-3 sm:p-4 flex items-center justify-between shadow-xl mb-5 sticky top-2 z-40 select-none">
         <div className="flex items-center gap-2 cursor-pointer" onClick={() => router.push("/")}>
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center font-black text-slate-950 text-xs tracking-tighter uppercase shadow">DG</div>
+        
           <div className="text-left font-sans">
-            <span className="text-sm font-black text-white tracking-tight block leading-tight">DoorStep<span className="text-amber-500">GuruKuL</span></span>
+            <span className="text-2xl font-black text-white tracking-tight block leading-tight">DoorStep<span className="text-amber-500">GuruKuL</span></span>
             <span className="text-[8px] font-mono font-black text-slate-500 uppercase tracking-widest block pt-0.5">Education Hub</span>
           </div>
         </div>
@@ -155,8 +155,8 @@ function TutorDashboardConsoleContent() {
         <div className="bg-slate-950 border border-slate-800/80 p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow px-5">
           <div className="space-y-0.5">
             <span className="text-[9px] font-mono font-black text-amber-500 uppercase tracking-widest block">Profile Specifications Tracker</span>
-            <h4 className="text-sm font-black text-white uppercase tracking-tight">Wanna Change Your Onboarding Profile Details?</h4>
-            <p className="text-[11px] text-slate-500 font-medium">Keep your teaching areas, qualifications, and mobile contact channels synchronized so parents lookups match perfectly.</p>
+            <h4 className="text-sm font-black text-white uppercase tracking-tight">Want To Change Your Onboarding Profile Details?</h4>
+            <p className="text-[11px] text-slate-500 font-medium">Keep your teaching areas, qualifications, and mobile contact details up-to-date so parents lookups match perfectly.</p>
           </div>
           <button 
             type="button" 
@@ -173,7 +173,7 @@ function TutorDashboardConsoleContent() {
         <div className="bg-slate-900/60 border border-slate-800 p-5 rounded-3xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-xl">
           <div className="space-y-1">
             <h2 className="text-lg font-black text-white uppercase tracking-tight flex items-center gap-2">Tutor Control Panel Hub <span className="text-xs bg-purple-500/10 text-purple-400 border border-purple-500/20 px-2.5 py-0.5 rounded uppercase tracking-wider font-mono">{tutorProfile.isVerified ? "Vetted Badged ✔" : "Awaiting Verification"}</span></h2>
-            <p className="text-xs text-slate-400">Welcome, Professor <span className="text-amber-400 font-black">{tutorProfile.fullName || session?.user?.name}</span>! Track trial demo sessions status codes and search open market requirements registries cleanly.</p>
+            <p className="text-xs text-slate-400">Welcome, Tutor <span className="text-amber-400 font-black">{tutorProfile.fullName || session?.user?.name}</span>! Track trial demo sessions status codes and search open market tuition requirements cleanly.</p>
           </div>
           <button type="button" onClick={() => router.push("/dashboard/student/explore")} className="w-full md:w-auto h-11 px-5 bg-gradient-to-r from-amber-500 to-orange-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-1.5 shrink-0 shadow shadow-amber-500/10 hover:brightness-105 transition-all cursor-pointer font-sans"><BookOpen className="w-4 h-4" /> Discover New Tuitions</button>
         </div>
@@ -187,7 +187,7 @@ function TutorDashboardConsoleContent() {
         {isLoading ? (
           <div className="h-44 bg-slate-900 border rounded-3xl animate-pulse" />
         ) : activeTuitions.length === 0 ? (
-          <div className="bg-slate-900/30 border border-dashed border-slate-800 rounded-3xl p-10 text-center text-slate-500 text-xs font-bold font-sans">No verified active tuition assignments found inside your current ledger parameters.</div>
+          <div className="bg-slate-900/30 border border-dashed border-slate-800 rounded-3xl p-10 text-center text-slate-500 text-xs font-bold font-sans">No verified active tuition assignments found inside your current ledger.</div>
         ) : (
           <div className="grid grid-cols-1 gap-6 font-sans">
             {activeTuitions.map((tuition, index) => {
@@ -210,13 +210,13 @@ function TutorDashboardConsoleContent() {
                         <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl flex items-center justify-between group"><div className="truncate"><span className="text-[8px] font-mono text-slate-500 block uppercase font-bold leading-none mb-0.5">Primary Calling</span>{tuition.studentPhone || "N/A"}</div>{tuition.studentPhone && <a href={`tel:${tuition.studentPhone}`} className="text-emerald-400 hover:text-white ml-1 shrink-0">📞</a>}</div>
                         
                         {/* ✅ EXTRA DETAIL LABELS ADDED: whatsappNumber, schoolName, subjectsRequired blocks context */}
-                        <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl flex items-center justify-between group"><div className="truncate"><span className="text-[8px] font-mono text-slate-500 block uppercase font-bold leading-none mb-0.5">WhatsApp Channel</span>{tuition.whatsappNumber || "N/A"}</div>{tuition.whatsappNumber && <a href={`https://wa.me{tuition.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:text-white ml-1 shrink-0">💬</a>}</div>
-                        <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl col-span-2 truncate"><span className="text-[8px] font-mono text-slate-500 block uppercase font-bold leading-none mb-0.5">Enrolled School Name Log</span>🏫 {tuition.schoolName || "Private Strategy Level"}</div>
+                        <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl flex items-center justify-between group"><div className="truncate"><span className="text-[8px] font-mono text-slate-500 block uppercase font-bold leading-none mb-0.5">WhatsApp Number</span>{tuition.whatsappNumber || "N/A"}</div>{tuition.whatsappNumber && <a href={`https://wa.me{tuition.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:text-white ml-1 shrink-0">💬</a>}</div>
+                        <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl col-span-2 truncate"><span className="text-[8px] font-mono text-slate-500 block uppercase font-bold leading-none mb-0.5">Enrolled School Name</span>🏫 {tuition.schoolName || "Private Strategy Level"}</div>
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl font-sans"><span className="text-[8px] font-mono text-slate-400 uppercase font-black block leading-none mb-1">Subjects Demanded Matrices:</span><div className="flex flex-wrap gap-1">{Array.isArray(tuition.subjectsRequired) ? tuition.subjectsRequired.map((s,i)=>(<span key={i} className="text-[10px] font-bold bg-slate-900 border border-slate-800 text-slate-200 px-1.5 py-0.5 rounded">{s}</span>)) : <span className="text-xs font-semibold text-slate-300">General Core</span>}</div></div>
+                      <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl font-sans"><span className="text-[8px] font-mono text-slate-400 uppercase font-black block leading-none mb-1">Subjects Demanded :</span><div className="flex flex-wrap gap-1">{Array.isArray(tuition.subjectsRequired) ? tuition.subjectsRequired.map((s,i)=>(<span key={i} className="text-[10px] font-bold bg-slate-900 border border-slate-800 text-slate-200 px-1.5 py-0.5 rounded">{s}</span>)) : <span className="text-xs font-semibold text-slate-300">General Core</span>}</div></div>
                       <div className="p-2.5 bg-slate-950 border border-slate-850 rounded-xl text-xs space-y-0.5 text-slate-300 font-sans"><p className="line-clamp-1"><span className="text-slate-500 font-bold">📍 Address:</span> {tuition.address || "Registry Area Address"}</p><p className="line-clamp-1"><span className="text-slate-500 font-bold">🧭 Landmark Point:</span> <span className="text-amber-400">{tuition.landmark || "N/A"}</span> ({tuition.area})</p>{tuition.extraRequirement && <p className="line-clamp-1 text-[11px] text-slate-400 italic pt-0.5"><span className="text-slate-500 font-bold uppercase font-mono text-[9px] not-italic">Notes:</span> &ldquo;{tuition.extraRequirement}&rdquo;</p>}</div>
                     </div>
                   </div>

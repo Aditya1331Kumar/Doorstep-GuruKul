@@ -23,10 +23,10 @@ export default function Onboarding() {
   // ⚙️ GLOBAL PLATFORM CONFIGURATION OPTION MATRICES
   // ========================================================
   const regionalHubAreas = [
-    "City 1", "City 2", "City 3", "City 4", "City 5", "City 6", "City 7", "City 8", "City 9", "City 10",
-    "City 11", "City 12", "City 13", "City 14", "City 15", "City 16", "City 17", "City 18", "City 19", "City 20",
-    "City 21", "City 22", "City 23", "City 24", "City 25", "City 26", "City 27", "City 28", "City 29", "City 30",
-    "City 31", "City 32", "City 33", "City 34", "City 35", "City 36", "City 37", "City 38", "City 39", "City 40",
+    "Gomti Nagar or Extension", "Jankipuram or Extension", "Kalyanpur", "Vikas Nagar", "Aminabad", "Near IIM Road", "Kaiserbagh", "Ashiyana", "TranspotNagar", "Amausi",
+    "Aliganj", "TedhiPuliya", "Indranagar", "HazratGanj", "Khurram Nagar", "Telibagh", "CharBagh", "RajajiPuram", "Sushant Golf City", "Vrindavan Yojna",
+    "Chinhat", "Kamta", "MahaNagar", "Kapurthala", "Nirala Nagar", "Chowk", "Aishbagh", "LDA Colony", "Patrakarpuram", "Thakurganj",
+    "Eldeco Green", "HussainGanj", "Sarojini Nagar", "Kursi Road", "Shaheed Path", "Alambagh", "Kanpur Road", "BKT", "Vibhuti Khand ", "Vinay Khand",
     "Not found the city I live"
   ];
 
@@ -195,14 +195,14 @@ export default function Onboarding() {
             ======================================================== */}
         {!role ? (
           <div className="space-y-4 select-none">
-            <label className="text-[10px] font-mono font-black uppercase tracking-wider text-slate-500 block text-center">Configure deployment entry route profile tier *</label>
+            <label className="text-[10px] font-mono font-black uppercase tracking-wider text-slate-500 block text-center">Select profile roles *</label>
             <div className="grid grid-cols-1 gap-3">
               <button type="button" onClick={() => setRole("STUDENT")} className="w-full p-5 bg-slate-950/60 border border-slate-800/60 hover:border-emerald-500 rounded-2xl text-left cursor-pointer transition-all active:scale-[0.99] group">
-                <h3 className="font-black text-emerald-400 text-sm uppercase tracking-wide flex items-center gap-1.5">🎒 Student / Parent Tier <span className="text-[9px] font-mono lowercase tracking-normal text-slate-500 font-normal opacity-0 group-hover:opacity-100 transition-opacity ml-auto">select &rarr;</span></h3>
-                <p className="text-xs text-slate-400 mt-1 leading-normal">Onboard parameters to map vetting pipelines and secure home tutor trial sessions.</p>
+                <h3 className="font-black text-emerald-400 text-sm uppercase tracking-wide flex items-center gap-1.5">🎒 Student / Parent  <span className="text-[9px] font-mono lowercase tracking-normal text-slate-500 font-normal opacity-0 group-hover:opacity-100 transition-opacity ml-auto">select &rarr;</span></h3>
+                <p className="text-xs text-slate-400 mt-1 leading-normal">Onboard parameters to map vetting pipelines and book demo sessions.</p>
               </button>
               <button type="button" onClick={() => setRole("TUTOR")} className="w-full p-5 bg-slate-950/60 border border-slate-800/60 hover:border-amber-500 rounded-2xl text-left cursor-pointer transition-all active:scale-[0.99] group">
-                <h3 className="font-black text-amber-500 text-sm uppercase tracking-wide flex items-center gap-1.5">👨‍🏫 Private Educator Tier <span className="text-[9px] font-mono lowercase tracking-normal text-slate-500 font-normal opacity-0 group-hover:opacity-100 transition-opacity ml-auto">select &rarr;</span></h3>
+                <h3 className="font-black text-amber-500 text-sm uppercase tracking-wide flex items-center gap-1.5">👨‍🏫 Private Educator / Home tutor <span className="text-[9px] font-mono lowercase tracking-normal text-slate-500 font-normal opacity-0 group-hover:opacity-100 transition-opacity ml-auto">select &rarr;</span></h3>
                 <p className="text-xs text-slate-400 mt-1 leading-normal">Submit certification documents, preferred micro-sectors, and active curriculum criteria lanes.</p>
               </button>
             </div>
@@ -216,7 +216,7 @@ export default function Onboarding() {
               <span className="text-[10px] font-mono font-black text-slate-400 uppercase tracking-widest">
                 Setup {role} Mode {role === "STUDENT" ? `(Step ${studentStep}/4)` : `(Step ${tutorStep}/4)`}
               </span>
-              <button type="button" onClick={() => { setRole(""); setStudentStep(1); setTutorStep(1); }} className="text-xs font-bold text-amber-500 hover:text-amber-400 transition cursor-pointer">Change Tier</button>
+              <button type="button" onClick={() => { setRole(""); setStudentStep(1); setTutorStep(1); }} className="text-xs font-bold text-amber-500 hover:text-amber-400 transition cursor-pointer">Change Role</button>
             </div>
 
             <form onSubmit={(e) => { e.preventDefault(); }} className="max-h-[62vh] overflow-y-auto pr-1 text-left font-sans">
@@ -298,7 +298,7 @@ export default function Onboarding() {
                   {studentStep === 3 && (
                     <div className="space-y-3.5 animate-in fade-in duration-100">
                       <div>
-                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Select Home Location Hub <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
+                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Select Home city <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
                         <select value={studentArea} onChange={(e) => setStudentArea(e.target.value)} className="w-full h-10 px-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-500 transition cursor-pointer">
                           {regionalHubAreas.map((zone, k) => (
                             <option key={k} value={zone}>{zone}</option>
@@ -307,12 +307,12 @@ export default function Onboarding() {
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Complete Home Physical Address <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
-                        <input type="text" required value={address} onChange={(e) => setAddress(e.target.value)} className="w-full h-10 px-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-500 transition" placeholder="e.g. Flat 304, Block B, Aliganj Towers" />
+                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1"> Home Physical Address <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
+                        <input type="text" required value={address} onChange={(e) => setAddress(e.target.value)} className="w-full h-10 px-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-500 transition" placeholder="e.g. Do Not Give exact House / Flat Number " />
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Landmark Reference Point <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
+                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Any Reference Point <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
                         <input type="text" required value={landmark} onChange={(e) => setLandmark(e.target.value)} className="w-full h-10 px-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-500 transition" placeholder="e.g. Near Hanuman Temple Complex" />
                       </div>
 
@@ -327,28 +327,28 @@ export default function Onboarding() {
                   {studentStep === 4 && (
                     <div className="space-y-3.5 animate-in fade-in duration-100">
                       <div>
-                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Preferred Budget (₹ / hour) <span className="text-slate-500 text-[8px] font-mono font-bold">optional</span></label>
+                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Preferred Budget (₹ / month) <span className="text-slate-500 text-[8px] font-mono font-bold">optional</span></label>
                         <input type="number" value={budgetPerHour} onChange={(e) => setBudgetPerHour(e.target.value)} className="w-full h-10 px-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-500 transition" placeholder="e.g. 400" />
                         {/* ✅ REQUIRED STRATEGIC VALUE NOTE SUB-LABEL PLACEMENT */}
-                        <span className="text-[10px] text-amber-400/90 font-medium block pt-1 leading-normal pl-0.5"><Info className="w-3 h-3 inline mr-0.5 mb-0.5" /> Pro-tip: Increasing hourly budget metrics attracts more premium verified tutors.</span>
+                        <span className="text-[10px] text-amber-400/90 font-medium block pt-1 leading-normal pl-0.5"><Info className="w-3 h-3 inline mr-0.5 mb-0.5" /> Pro-tip: Increasing monthly budget attracts more premium verified tutors.</span>
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Tuition Strategy Mode *</label>
+                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Tuition Mode *</label>
                         <select value={isOffline} onChange={(e) => setIsOffline(e.target.value)} className="w-full h-10 px-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-emerald-400 focus:outline-none cursor-pointer">
-                          <option value="true">🏡 PHYSICAL OFFLINE HOME TUITION (RECOMMENDED)</option>
-                          <option value="false">💻 LIVE DIGITAL ONLINE CLASS SESSIONS</option>
+                          <option value="true">🏡 OFFLINE HOME TUITION </option>
+                          <option value="false">💻 ONLINE CLASS SESSIONS</option>
                         </select>
                       </div>
 
                       <div>
                         <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Extra Requirements / Timing Schedules <span className="text-slate-500 text-[8px] font-mono font-bold">optional</span></label>
-                        <textarea value={extraRequirement} onChange={(e) => setExtraRequirement(e.target.value)} rows="2" className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-500 transition resize-none" placeholder="e.g. Prefer classes after 5 PM, need deep focus on calculus worksheets..." />
+                        <textarea value={extraRequirement} onChange={(e) => setExtraRequirement(e.target.value)} rows="2" className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-500 transition resize-none" placeholder="e.g. Prefer classes after 5 PM, need deep focus on Mathematics..." />
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Tutor Gender Alignment Selection *</label>
-                        <select value={preferredGender} onChange={(e) => setPreferredGender(e.target.value)} className="w-full h-10 px-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none cursor-pointer"><option value="ANY">No Preference (Any Vetted Teacher)</option><option value="MALE">Male Mentor Allocation Only</option><option value="FEMALE">Female Mentor Allocation Only</option></select>
+                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Tutor Gender Preferences *</label>
+                        <select value={preferredGender} onChange={(e) => setPreferredGender(e.target.value)} className="w-full h-10 px-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none cursor-pointer"><option value="ANY">No Preference (Any Teacher)</option><option value="MALE">Male Mentor Allocation Only</option><option value="FEMALE">Female Mentor Allocation Only</option></select>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 mt-4 select-none">
@@ -383,10 +383,10 @@ export default function Onboarding() {
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">WhatsApp Communications Loop <span className="text-slate-500 text-[8px] font-mono font-bold">optional</span></label>
+                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">WhatsApp Number <span className="text-slate-500 text-[8px] font-mono font-bold">optional</span></label>
                         <div className="relative flex items-center">
                           <span className="absolute left-3 font-mono text-xs font-black text-slate-500 select-none pointer-events-none">+91</span>
-                          <input type="number" value={tutorWhatsapp} onChange={(e) => setTutorWhatsapp(e.target.value)} className="w-full h-10 pl-11 pr-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-amber-500 transition" placeholder="Leave blank to sync mobile track" />
+                          <input type="number" value={tutorWhatsapp} onChange={(e) => setTutorWhatsapp(e.target.value)} className="w-full h-10 pl-11 pr-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-amber-500 transition" placeholder="Leave blank to sync mobile number" />
                         </div>
                       </div>
 
@@ -404,11 +404,11 @@ export default function Onboarding() {
                     <div className="space-y-3.5 animate-in fade-in duration-100">
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Total Experience (Years) <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
-                          <input type="number" required value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)} className="w-full h-10 px-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-amber-500 transition" placeholder="e.g. 4" />
+                          <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Total Experience (In Years) <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
+                          <input type="number" required value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)} className="w-full h-10 px-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-amber-500 transition" placeholder="e.g. 6" />
                         </div>
                         <div>
-                          <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Highest Qualification <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
+                          <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Highest Qualification degree <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
                           <input type="text" required value={highestQualification} onChange={(e) => setHighestQualification(e.target.value)} className="w-full h-10 px-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-amber-500 transition" placeholder="e.g. M.Sc Mathematics" />
                         </div>
                       </div>
@@ -434,7 +434,7 @@ export default function Onboarding() {
                   {tutorStep === 3 && (
                     <div className="space-y-3.5 animate-in fade-in duration-100">
                       <div>
-                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Select Home Base Location Hub <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
+                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Select Your Home Location <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
                         <select value={tutorArea} onChange={(e) => setTutorArea(e.target.value)} className="w-full h-10 px-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-amber-500 transition cursor-pointer">
                           {regionalHubAreas.map((zone, k) => (
                             <option key={k} value={zone}>{zone}</option>
@@ -444,11 +444,11 @@ export default function Onboarding() {
 
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Class Range From <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
+                          <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">You Teach From <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
                           <select value={classRangeFrom} onChange={(e) => setClassRangeFrom(e.target.value)} className="w-full h-10 px-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none cursor-pointer">{standardGradeOptions.filter(g=>g!=="Other").map((g,k)=>(<option key={k} value={g==='LKG'?-1:g==='UKG'?0:g}>Class {g}</option>))}</select>
                         </div>
                         <div>
-                          <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Class Range To <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
+                          <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1"> To <span className="text-rose-500 text-[8px] font-mono font-bold">required</span></label>
                           <select value={classRangeTo} onChange={(e) => setClassRangeTo(e.target.value)} className="w-full h-10 px-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none cursor-pointer">{standardGradeOptions.filter(g=>g!=="Other").map((g,k)=>(<option key={k} value={g==='LKG'?-1:g==='UKG'?0:g}>Class {g}</option>))}</select>
                         </div>
                       </div>
@@ -460,7 +460,7 @@ export default function Onboarding() {
 
                       <div>
                         <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Preferred Localities / Sectors <span className="text-rose-500 text-[8px] font-mono font-bold">required (comma-separated)</span></label>
-                        <input type="text" required value={preferredAreas} onChange={(e) => setPreferredAreas(e.target.value)} className="w-full h-10 px-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-amber-500 transition" placeholder="e.g. Hazratganj, Sector 4B, City 3" />
+                        <input type="text" required value={preferredAreas} onChange={(e) => setPreferredAreas(e.target.value)} className="w-full h-10 px-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-amber-500 transition" placeholder="e.g. Hazratganj sector A, sector B...." />
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 mt-4 select-none">
@@ -474,13 +474,13 @@ export default function Onboarding() {
                   {tutorStep === 4 && (
                     <div className="space-y-3.5 animate-in fade-in duration-100">
                       <div>
-                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">National Aadhaar Number <span className="text-slate-500 text-[8px] font-mono font-bold">optional</span></label>
+                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">National Aadhaar Number <span className="text-amber-500 text-[10px] font-mono font-bold">( Its Optional)</span></label>
                         <input type="number" value={tutorAadhaar} onChange={(e) => setTutorAadhaar(e.target.value)} className="w-full h-10 px-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-amber-500 transition" placeholder="12-Digit Numeric Card ID" />
                       </div>
 
                       {/* ✅ NEXT-CLOUDINARY IMAGE ATTACH WIDGET (BED & BITE ARCHITECTURE SHARED EXCLUSIVELY) */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Attach Professional CV / Resume Sheets <span className="text-slate-500 text-[8px] font-mono font-bold">optional (Max 2 Pages)</span></label>
+                        <label className="text-[10px] font-mono font-black uppercase text-slate-400 block mb-1">Attach Professional CV / Resume Sheets <span className="text-amber-500 text-[10px] font-mono font-bold"> / Its Optional (Max 2 Pages)</span></label>
                         <CldUploadWidget 
                           uploadPreset="bed_and_bite" 
                           onSuccess={handleCVUploadSuccess}

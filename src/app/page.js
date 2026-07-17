@@ -15,8 +15,8 @@ export default function Home() {
 
   // Core administrative routing contacts channels
   const phoneNo = "918809499019";
-  const customMsg = encodeURIComponent("Hello Doorstep Gurukul, I want to inquire about booking a premium home tuition demo.");
-  const whatsappUrl = `https://wa.me{phoneNo}?text=${customMsg}`;
+  const customMsg = encodeURIComponent("Hello Doorstep Gurukul, I want to inquire about your system and workings.");
+  const whatsappUrl = `https://wa.me/{phoneNo}?text=${customMsg}`;
 
     return (
     <div className="min-h-screen bg-[#070b13] text-slate-100 flex flex-col antialiased relative overflow-x-hidden font-sans">
@@ -35,7 +35,7 @@ export default function Home() {
             {/* Logo */}
             <Link href="/" className="flex items-center gap-1">
               <span className="text-xl font-extrabold text-amber-500 tracking-tight">
-                Doorstep <span className="text-white">Gurukul</span>
+                Doorstep<span className="text-white">Gurukul</span>
               </span>
             </Link>
 
@@ -46,7 +46,7 @@ export default function Home() {
                 onClick={() => setIsModalOpen(true)}
                 className="text-xs font-black uppercase tracking-wider text-slate-300 hover:text-amber-500 transition cursor-pointer"
               >
-                Contact Us
+                Contact
               </button>
               
               <Link 
@@ -71,7 +71,7 @@ export default function Home() {
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">Right At Your Doorstep</span>
           </h1>
           <p className="text-xs sm:text-sm font-semibold text-slate-400 max-w-xl mx-auto leading-relaxed">
-            Doorstep Gurukul is a fully monitored offline educational network. We filter local teachers, manage evaluation schedules, and secure household matching pipelines for seamless offline tutoring.
+            Doorstep Gurukul is a fully monitored offline and Online educational network. We filter local teachers, manage evaluation schedules, and secure household matching pipelines for seamless offline tutoring.
           </p>
           
           <div className="pt-4 flex flex-wrap justify-center gap-3.5 font-sans">
@@ -93,14 +93,14 @@ export default function Home() {
           <div className="p-6 bg-slate-900/60 rounded-2xl border border-slate-800/80 hover:border-slate-700/80 transition-all duration-300 shadow-xl group">
             <div className="w-10 h-10 bg-amber-500/10 rounded-xl flex items-center justify-center font-mono font-black text-amber-500 mb-4 border border-amber-500/20 group-hover:scale-105 transition-transform">1</div>
             <h3 className="text-base font-black text-white mb-2 uppercase tracking-wide">Submit Requirements</h3>
-            <p className="text-slate-400 text-xs font-semibold leading-relaxed">Parents submit their location coordinates, student profile, structural grade parameters, and target timeline directly to our portal queues.</p>
+            <p className="text-slate-400 text-xs font-semibold leading-relaxed">Parents submit their location ,landmark, student profile, structural grade parameters, and target timeline directly to our portal queues.</p>
           </div>
 
           {/* Card Step 2 */}
           <div className="p-6 bg-slate-900/60 rounded-2xl border border-slate-800/80 hover:border-slate-700/80 transition-all duration-300 shadow-xl group">
             <div className="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center font-mono font-black text-emerald-400 mb-4 border border-emerald-500/20 group-hover:scale-105 transition-transform">2</div>
             <h3 className="text-base font-black text-white mb-2 uppercase tracking-wide">Vetted System Filter</h3>
-            <p className="text-slate-400 text-xs font-semibold leading-relaxed">Our background verification rules scan and check academic backgrounds, assigning only up to 4 premium matching candidates near your sector.</p>
+            <p className="text-slate-400 text-xs font-semibold leading-relaxed">Our background verification rules scan and check academic backgrounds, assigning premium matching candidates near your sector.</p>
           </div>
 
           {/* Card Step 3 */}
@@ -127,7 +127,7 @@ export default function Home() {
               <div className="space-y-2">
                 <div className="text-emerald-400 text-sm font-black uppercase tracking-wide flex items-center gap-1">✔ Strict Vetting</div>
                 <h4 className="text-white text-sm font-black uppercase tracking-tight">Physical KYC Verified</h4>
-                <p className="text-slate-400 text-xs font-semibold leading-relaxed">Every educator undergoes strict national ID validation, qualification screening, and police checks before stepping into houses.</p>
+                <p className="text-slate-400 text-xs font-semibold leading-relaxed">Every educator undergoes strict national ID validation, qualification screening, and legal checks before stepping into houses.</p>
               </div>
             </div>
 
