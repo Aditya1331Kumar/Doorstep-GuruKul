@@ -56,6 +56,14 @@ const UserSchema = new mongoose.Schema({
         continuationStatus: { type: String, enum: ['PENDING', 'CONTINUE', 'DROP'], default: 'PENDING' },
         demoStartDate: { type: String, default: "N/A" },
 
+                // ============================================================================
+        // 💵 platform CUT AUDITORS: FIRST MONTH INITIAL SHARE BALANCE TRACKING FLAGS
+        // ============================================================================
+        // 🔴 False (Default) = Uncollected, shows row card inside Section 11 Tracking Desk.
+        // 🟢 True = Settled, removes row from First Month section and updates ledger records.
+        isFirstMonthCommissionPaid: { type: Boolean, default: false },
+
+
         // ✅ FUTURE STATUS TRIGGER: Handles dropout handshakes from either side (Default: PENDING)
         futureStatus: { type: String, enum: ['PENDING', 'DROP'], default: 'PENDING' },
 

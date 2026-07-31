@@ -218,13 +218,15 @@ function AdminWorkspaceConsoleContent() {
   const section2UnverifiedTutors = tutorsList.filter(t => !t.tutorProfile?.isVerified);
 
   // ✅ SEC 3: Tuition revenue ledger filters active CONTINUED rows
+   // ✅ FIXED STATE FILTER: Monitors the true flag to make the card disappear cleanly
   const section3CommissionUnpaidStudents = allUsers.filter(u => {
-    if (u.role !== "STUDENT" || !u.studentProfile) return false;
-    const td = u.studentProfile.tuitionDetails || {};
-    if (!td.assignedTeacherName || td.assignedTeacherName === "No Teacher Assigned Yet") return false;
-
-    return getInnerTutorContinuationStatus(td.assignedTeacherName, u._id) === "CONTINUE";
+    return u.role === "STUDENT" && u.studentProfile?.isVerified === true && allUsers.some(tutor => 
+      tutor.role === "TUTOR" && tutor.tutorProfile?.activeTuitions?.some(t => 
+        t.studentId === u._id.toString() && t.continuationStatus === "CONTINUE" && t.isFirstMonthCommissionPaid === false
+      )
+    );
   });
+
 
   // ✅ SEC 4: Active demo allocations sitting at exactly 0 class marks
   const section4ZeroDemoStudents = allUsers.filter(u => {
@@ -343,6 +345,10 @@ function AdminWorkspaceConsoleContent() {
     return u.tutorProfile.activeTuitions.some(t => t.futureStatus === "DROP");
   });
 
+const firstMonthFeesNotGiven = allUsers.filter(u => {
+  if (u.role !== "TUTOR" || !u.tutorProfile?.activeTuitions) return false;
+  return u.tutorProfile.activeTuitions.some(t => t.continuationStatus === "CONTINUE" && t.isFirstMonthCommissionPaid === false);
+});
 
 
     function getInnerTutorDemoTicks(teacherName, targetStudentId) {
@@ -417,7 +423,7 @@ function AdminWorkspaceConsoleContent() {
 
             {/* Tab 3 */}
             <button type="button" onClick={() => setActiveTab("SEC_3")} className={`w-full h-11 px-3.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer text-left flex items-center justify-between transition-all border ${activeTab === "SEC_3" ? "bg-emerald-600 text-white border-transparent shadow-lg" : "bg-transparent text-slate-400 border-transparent hover:bg-slate-900"}`}>
-              <span>Commission Ledgers</span>
+              <span>1st Month Fees</span>
               <span className="text-[10px] font-mono font-bold bg-slate-950/60 px-2 py-0.5 rounded-lg border border-slate-800 text-emerald-400">{section3CommissionUnpaidStudents.length}</span>
             </button>
 
@@ -707,20 +713,28 @@ function AdminWorkspaceConsoleContent() {
           {/* ============================================================================
               💵 SECTION 3 LAYOUT WORKSPACE VIEW CANVAS
               ============================================================================ */}
+                {/* ============================================================================
+              📊 SECTION 3: REVENUE LEDGER - ONGOING CLASSES & FIRST MONTH PIPELINE
+              ============================================================================ */}
           {activeTab === "SEC_3" && (
-            <div className="space-y-4 animate-in fade-in duration-100 text-left">
-              <div className="border-b border-slate-800 pb-2.5">
-                <span className="text-[8px] font-mono font-black text-emerald-400 uppercase tracking-widest block">Dashboard View Layer Segment 3</span>
+            <div className="space-y-4 animate-in fade-in duration-100 text-left font-sans pb-10">
+              
+              {/* Header Title Block */}
+              <div className="border-b border-slate-800 pb-2.5 select-none">
+                <span className="text-[8px] font-mono font-black text-emerald-400 uppercase tracking-widest block">HQ Master Revenue Desk Engine</span>
                 <h2 className="text-base font-black text-white uppercase tracking-tight pt-1 flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Revenue Ledger - Ongoing Classes &amp; Commission Pipeline ({section3CommissionUnpaidStudents.length})
                 </h2>
                 <p className="text-[11px] text-slate-500 leading-normal pt-1 font-medium">
-                  Purpose of section: Tracks active monthly continuous contracts whose platform cut invoice has not been collected yet. This tab isolates rows whose continuationStatus equals CONTINUE.
+                  Tracks active monthly continuous contracts whose initial onboarding platform share cut invoice has not been collected yet. Settling moving the tuple out of this section keeps profiles safe.
                 </p>
               </div>
 
+              {/* Empty Data Ledger Conditional Fallback */}
               {section3CommissionUnpaidStudents.length === 0 ? (
-                <div className="p-8 bg-slate-950 border border-slate-800 rounded-2xl text-center text-xs font-black text-slate-600 uppercase tracking-widest">No outstanding uncollected commission invoices found inside this current billing lifecycle.</div>
+                <div className="p-8 bg-slate-950 border border-slate-800 rounded-2xl text-center text-xs font-black text-slate-600 uppercase tracking-widest font-mono">
+                  No outstanding uncollected first month commission invoices found inside this current billing lifecycle.
+                </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {section3CommissionUnpaidStudents.map((student, idx) => {
@@ -728,56 +742,121 @@ function AdminWorkspaceConsoleContent() {
                     const td = sp.tuitionDetails || {};
                     const platformCutAmount = Math.round(Number(td.feesAmount || sp.budgetPerHour || 0) * 0.33);
 
-                    const matchedTutorUser = allUsers.find(u => u.role === "TUTOR" && u.tutorProfile?.fullName === td.assignedTeacherName);
-                    const tutorActiveTuitionId = matchedTutorUser?.tutorProfile?.activeTuitions?.find(t => t.studentId === student._id)?._id;
+                    // Cross-reference data tracking variables from global dataset matrices safely
+                    const matchedTutorUser = allUsers.find(u => u.role === "TUTOR" && u.tutorProfile?.activeTuitions?.some(t => t.studentId === student._id));
+                    const targetTuitionContract = matchedTutorUser?.tutorProfile?.activeTuitions?.find(t => t.studentId === student._id);
+                    const tutorActiveTuitionId = targetTuitionContract?._id;
 
                     return (
-                      <div key={student._id || idx} className="bg-[#090e18] border-2 border-slate-700 rounded-[22px] p-5 flex flex-col justify-between shadow-2xl relative">
-                        <div className="space-y-3">
-                          <div className="border-b border-slate-800/60 pb-2.5 flex items-center justify-between gap-1 select-none">
-                            <div>
-                              <h4 className="text-base font-black text-white tracking-tight uppercase leading-none">{student.name}</h4>
-                              <span className="text-[9px] font-mono text-amber-500 block pt-1.5 uppercase font-black">Connected Teacher: {td.assignedTeacherName}</span>
+                      <div key={student._id || idx} className="bg-[#090e18] border-2 border-slate-800 rounded-[24px] p-5 flex flex-col justify-between shadow-2xl relative transition-all duration-200 hover:border-slate-700">
+                        <div className="space-y-3.5">
+                          
+                          {/* HEADERS TOP ROW LAYOUT BLOCK */}
+                          <div className="border-b border-slate-800/60 pb-2.5 flex items-center justify-between gap-2 select-none">
+                            <div className="min-w-0 text-left">
+                              <h4 className="text-[15px] font-black text-white tracking-tight uppercase truncate max-w-[170px]">{student.name}</h4>
+                              <span className="text-[9px] font-mono text-amber-400 block pt-1 uppercase font-black tracking-tight truncate max-w-[180px]">
+                                Connected Teacher: {td.assignedTeacherName || matchedTutorUser?.tutorProfile?.fullName || "Assigned Mentor"}
+                              </span>
                             </div>
 
-                            <div className="bg-orange-500/10 border border-orange-500/20 text-orange-400 px-3 py-1 rounded-xl text-center shrink-0">
-                              <span className="text-[8px] font-mono font-black block uppercase leading-none">33% Outstanding Cut</span>
-                              <span className="text-xs font-black block pt-0.5">₹{platformCutAmount.toLocaleString()}</span>
+                            <div className="bg-orange-500/10 border border-orange-500/20 text-orange-400 px-3 py-1.5 rounded-xl text-center shrink-0">
+                              <span className="text-[8px] font-mono font-black block uppercase leading-none tracking-wide text-slate-500">33% Onboarding Cut</span>
+                              <span className="text-[13px] font-mono font-black block pt-0.5">₹{platformCutAmount.toLocaleString('en-IN')}</span>
                             </div>
                           </div>
 
-                          <div className="flex gap-2">
-                            <button type="button" onClick={() => setActiveInspectedStudent(student)} className="h-8 px-3 bg-slate-950 border border-slate-800 text-[10px] font-black uppercase text-emerald-400 rounded-xl hover:bg-slate-850 cursor-pointer">Student Profile</button>
-                            {matchedTutorUser && (
-                              <button type="button" onClick={() => setActiveInspectedTutor(matchedTutorUser)} className="h-8 px-3 bg-slate-950 border border-slate-800 text-[10px] font-black uppercase text-amber-400 rounded-xl cursor-pointer">Tutor Profile</button>
+                          {/* HIGH-FIDELITY MOBILE RESPONSIVE 3-BUTTONS MATRIX STRIP */}
+                          <div className="grid grid-cols-3 gap-2 text-center text-[10px] select-none font-sans font-black uppercase tracking-wider">
+                            {/* BUTTON 1: SEE STUDENT SPECS OVERLAY */}
+                            <button 
+                              type="button" 
+                              onClick={() => setActiveInspectedStudent(student)} 
+                              className="h-8.5 bg-slate-950 border border-slate-850 hover:border-slate-750 text-emerald-400 hover:text-white rounded-xl shadow transition active:scale-95 cursor-pointer flex items-center justify-center"
+                            >
+                              🎒 Specs
+                            </button>
+
+                            {/* BUTTON 2: SEE TUTOR SPECS OVERLAY */}
+                            {matchedTutorUser ? (
+                              <button 
+                                type="button" 
+                                onClick={() => setActiveInspectedTutor(matchedTutorUser)} 
+                                className="h-8.5 bg-slate-950 border border-slate-850 hover:border-slate-750 text-indigo-400 hover:text-white rounded-xl shadow transition active:scale-95 cursor-pointer flex items-center justify-center"
+                              >
+                                👨‍🏫 Tutor
+                              </button>
+                            ) : (
+                              <div className="h-8.5 bg-slate-950/40 border border-slate-900 rounded-xl text-slate-700 flex items-center justify-center cursor-not-allowed">
+                                🔒 Missing
+                              </div>
                             )}
+
+                            {/* BUTTON 3: SEE ISOLATED PAID STATEMENT HISTORIES LEDGER OVERLAY */}
+                            <button 
+                              type="button" 
+                              onClick={() => {
+                                const clearedPaidMilestones = (targetTuitionContract?.billingMilestones || []).filter(m => m.isCommissionPaid === true);
+                                setConfirmModal({
+                                  show: true,
+                                  title: "💳 Cleared Payments Statement Ledger",
+                                  desc: clearedPaidMilestones.length === 0 
+                                    ? "No previously completed payment statements history processed for current deployment contract on database collections." 
+                                    : clearedPaidMilestones.map((m, mIdx) => (
+                                        `• Cycle Range Range: [ ${m.billingRange} ] | Cut Paid: ₹${m.commissionAmount} | Processed Date: ${m.markedPaidAt ? new Date(m.markedPaidAt).toLocaleDateString('en-IN') : "N/A"}`
+                                      )).join("\n\n"),
+                                  onConfirm: null
+                                });
+                              }} 
+                              className="h-8.5 bg-slate-950 border border-slate-850 hover:border-slate-750 text-amber-400 hover:text-white rounded-xl shadow transition active:scale-95 cursor-pointer flex items-center justify-center"
+                            >
+                              📊 Ledger
+                            </button>
                           </div>
                         </div>
 
+                                               {/* MUTATION UPDATE DISPATCH ATOMIC SUBMITTER TRIGGER LINK BUTTON */}
                         <button
                           type="button"
-                          disabled={isActionLoading}
+                          disabled={isActionLoading || !matchedTutorUser || !tutorActiveTuitionId}
                           onClick={() => {
                             setConfirmModal({
                               show: true,
-                              title: "Confirm Commission Collection Paid Settlement?",
-                              desc: `Purpose of button: Logs that teacher "${td.assignedTeacherName}" has cleared the platform cut invoice of ₹${platformCutAmount} for student "${student.name}". This permanently purges the student profile from storage completely along with cascading all matching inner tutor arrays.`,
-                              onConfirm: async () => {
-                                const res = await fetch("/api/admin/actions?action=MARK_COMMISSION_PAID", {
-                                  method: "POST",
-                                  headers: { "Content-Type": "application/json" },
-                                  body: JSON.stringify({ studentId: student._id, tutorEmail: matchedTutorUser?.email || "", tuitionId: tutorActiveTuitionId || "" })
-                                });
-                                if (res.ok) {
-                                  await fetch(`/api/admin/actions?action=WIPE_STUDENT_COMPLETELY&studentId=${student._id}`, { method: "DELETE" });
-                                  await refreshAdminMasterDatabase();
+                              title: "Confirm First Month Commission Collection Paid Settlement? 💵",
+                              desc: `Logs that teacher "${td.assignedTeacherName || matchedTutorUser?.tutorProfile?.fullName}" has cleared the first month platform cut onboarding invoice of ₹${platformCutAmount} for student "${student.name}". This keeps profiles active and removes them from this view grid safely.`,
+                                                           onConfirm: async () => {
+                                try {
+                                  setIsActionLoading(true);
+                                  
+                                  // 📡 TARGETS THE NEW ISOLATED STANDALONE API ENDPOINT DIRECTLY
+                                  const res = await fetch("/api/admin/clear-first-month", {
+                                    method: "POST",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ 
+                                      tutorId: matchedTutorUser?._id, 
+                                      tuitionId: tutorActiveTuitionId 
+                                    })
+                                  });
+                                  
+                                  if (res.ok) {
+                                    await refreshAdminMasterDatabase();
+                                  } else {
+                                    const errorDetails = await res.json();
+                                    alert(`⚠️ Execution error: ${errorDetails.error}`);
+                                  }
+                                } catch (e) {
+                                  console.error(e);
+                                } finally {
+                                  setIsActionLoading(false);
                                 }
                               }
+
                             });
                           }}
-                          className="w-full h-11 bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl cursor-pointer shadow mt-4 flex items-center justify-center gap-1"
+                          className="w-full h-11 bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl cursor-pointer shadow mt-4 flex items-center justify-center gap-1.5 transition active:scale-95 disabled:opacity-40 disabled:scale-100 disabled:cursor-not-allowed font-sans"
                         >
-                          <CheckCircle className="w-4 h-4" /> <span>Commission Paid and Delete Profile Completely</span>
+                          <CheckCircle className="w-4 h-4" /> 
+                          <span>{isActionLoading ? "Updating Database Records..." : "Settle Onboarding Commission Cut"}</span>
                         </button>
                       </div>
                     );
@@ -786,6 +865,22 @@ function AdminWorkspaceConsoleContent() {
               )}
             </div>
           )}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
           {/* ============================================================================
               👨‍🏫 SECTION 4 LAYOUT WORKSPACE VIEW CANVAS
               ============================================================================ */}
