@@ -3,11 +3,10 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
-import Link from "next/link";
 import {
   User, LogOut, PhoneCall, IndianRupee, Radio, ShieldCheck, Sparkles, Grid, X, CheckCircle,
   PlusCircle, BookOpen, Layers, ClipboardList, HelpCircle, GraduationCap, MapPin, Search, Filter,
-  Landmark, Info, Smartphone, Eye, Award, MessageSquare, Phone, Edit3, Save, CheckCircle2, ChevronRight, AlertTriangle
+  Landmark, Info, Eye, Award, MessageSquare, Phone, Edit3, Save, CheckCircle2, ChevronRight, AlertTriangle, FileText, Download, Calendar, Clock
 } from 'lucide-react';
 
 export default function DoorStepGurukulStudentDashboardMasterHub() {
@@ -32,17 +31,21 @@ function StudentDashboardMainContent() {
   // ========================================================
   const [studentProfile, setStudentProfile] = useState({});
   const [tuitionDetails, setTuitionDetails] = useState({});
-
-  // ✅ FIX 2: Defaults loading to false so content blocks render with 0 loading delay latency
-  const [isLoading, setIsLoading] = useState(false);
+  const [onDemandTests, setOnDemandTests] = useState([]);
+  const [billingMilestones, setBillingMilestones] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Overlay triggers states tracking flags
   const [showContactDesk, setShowContactDesk] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showTutorModal, setShowTutorModal] = useState(false);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [inspectedBillingTuition, setInspectedBillingTuition] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+  // Custom High-Fidelity Confirmation Modal Interceptor State
+  const [confirmModal, setConfirmModal] = useState({ show: false, title: "", desc: "", onConfirm: null });
 
   // Target communication contacts configurations
   const adminPhoneNo = "919369626289";
@@ -66,8 +69,7 @@ function StudentDashboardMainContent() {
   const [editExtraRequirement, setEditExtraRequirement] = useState("");
   const [editIsOffline, setEditIsOffline] = useState("true");
 
-  // Localized configuration tracking index maps arrays
-   const regionalHubAreas = [
+  const regionalHubAreas = [
     "Gomti Nagar or Extension", "Jankipuram or Extension", "Kalyanpur", "Vikas Nagar", "Aminabad", "Near IIM Road", "Kaiserbagh", "Ashiyana", "TranspotNagar", "Amausi",
     "Aliganj", "TedhiPuliya", "Indranagar", "HazratGanj", "Khurram Nagar", "Telibagh", "CharBagh", "RajajiPuram", "Sushant Golf City", "Vrindavan Yojna",
     "Chinhat", "Kamta", "MahaNagar", "Kapurthala", "Nirala Nagar", "Chowk", "Aishbagh", "LDA Colony", "Patrakarpuram", "Thakurganj",
@@ -75,14 +77,16 @@ function StudentDashboardMainContent() {
     "Not found the city I live"
   ];
 
-  // ✅ INTERNAL LOOKUP WORKER: Reads the active educator's trial class count properties
   const demoDayCount = tuitionDetails?.demoDayCount || 0;
   const continuationStatus = tuitionDetails?.continuationStatus || "PENDING";
-  // ✅ REAL DATA STORAGE HOOK FOR LIVE MONGODB CORES
+  const futureStatus = tuitionDetails?.futureStatus || "PENDING";
   const [liveTutorDbProfile, setLiveTutorDbProfile] = useState(null);
-
+  // ========================================================
+  // 🗃️ LIVE BACKEND SYNCHRONIZER: CLUSTER RECOVERY LOOPS
+  // ========================================================
   const syncStudentDashboardMatrix = async () => {
     try {
+      setIsLoading(true);
       const response = await fetch("/api/student/sync");
       if (response.status === 404 || response.status === 401) {
         return signOut({ callbackUrl: "/login" });
@@ -94,17 +98,25 @@ function StudentDashboardMainContent() {
         const sProfile = baseUserDoc.studentProfile || {};
         const matchingAssignmentRow = payload.matchingAssignmentRow || {};
 
-        // ✅ MAP THE REAL INCOMING MONGODB TUTOR CORE TO LOCAL STATE HOOKS
         setLiveTutorDbProfile(payload.liveTutorProfile || null);
 
         const mergedDetails = {
           ...sProfile.tuitionDetails,
+          _id: matchingAssignmentRow._id || "",
+          tutorId: matchingAssignmentRow.tutorId || payload.liveTutorProfile?._id || "",
           demoDayCount: matchingAssignmentRow.demoDayCount || 0,
-          continuationStatus: matchingAssignmentRow.continuationStatus || "PENDING"
+          continuationStatus: matchingAssignmentRow.continuationStatus || "PENDING",
+          futureStatus: matchingAssignmentRow.futureStatus || "PENDING",
+          startDate: matchingAssignmentRow.startDate || sProfile.tuitionDetails?.startDate || "N/A",
+          feesAmount: matchingAssignmentRow.feesAmount || sProfile.tuitionDetails?.feesAmount || 0,
+          billingMilestones: matchingAssignmentRow.billingMilestones || [],
+          onDemandTests: matchingAssignmentRow.onDemandTests || []
         };
 
         setStudentProfile(sProfile);
         setTuitionDetails(mergedDetails);
+        setOnDemandTests(matchingAssignmentRow.onDemandTests || []);
+        setBillingMilestones(matchingAssignmentRow.billingMilestones || []);
 
         // Pre-hydrate text form edit states
         setEditParentName(sProfile.parentName || "");
@@ -122,22 +134,32 @@ function StudentDashboardMainContent() {
         setEditIsOffline(sProfile.isOffline === false ? "false" : "true");
       }
     } catch (err) {
-      console.error(err);
+      console.error("💥 Error during synchronization stream pipeline:", err);
+    } finally {
+      setIsLoading(false);
     }
   };
-
 
   useEffect(() => {
     if (status === "unauthenticated") router.push("/login");
     if (status === "authenticated") syncStudentDashboardMatrix();
   }, [status]);
+
+  if (status === "loading") {
+    return (
+      <div className="min-h-screen bg-[#070b13] text-white flex flex-col items-center justify-center gap-4 antialiased select-none">
+        <div className="w-12 h-12 rounded-2xl border-4 border-emerald-500 border-t-transparent animate-spin" />
+        <p className="text-xs font-mono tracking-widest text-slate-400 uppercase animate-pulse">Syncing DoorStep GuruKuL Engine...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#070b13] text-slate-100 flex flex-col p-3 sm:p-6 antialiased relative overflow-x-hidden font-sans pb-12">
 
       {/* Background Ambience Layers */}
       <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-emerald-500/5 blur-[100px] rounded-full pointer-events-none select-none" />
       <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[300px] h-[300px] bg-amber-500/5 blur-[100px] rounded-full pointer-events-none select-none" />
-
       {/* ========================================================
           🌐 1. FULLY FLUID RESPONSIVE NAVIGATION BAR HEADER
           ======================================================== */}
@@ -147,7 +169,7 @@ function StudentDashboardMainContent() {
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-400 flex items-center justify-center font-black text-slate-950 text-xs shadow">DG</div>
             <span className="text-base font-black tracking-tight text-white uppercase font-sans">DoorStep<span className="text-amber-500">GuruKuL</span></span>
           </div>
-          <span className="sm:hidden text-[8px] font-mono font-black uppercase tracking-widest bg-slate-950 px-2 py-0.5 border border-slate-800 rounded text-amber-500">HQ Canvas</span>
+          <span className="sm:hidden text-[8px] font-mono font-black uppercase tracking-widest bg-slate-950 px-2 py-0.5 border border-slate-800 rounded text-amber-500">Parent Canvas</span>
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 font-sans">
@@ -182,12 +204,11 @@ function StudentDashboardMainContent() {
         </div>
       </section>
       {/* ========================================================
-          📋 ✅ FIX 6 & 7: HIGH-DENSITY, EXTREMELY PREMIUM VISUAL LEDGER WORKSPACE BLOCK
+          📋 SECTION 2: HIGH-DENSITY VISUAL LEDGER WORKSPACE BLOCK
           ======================================================== */}
       <main className="w-full max-w-4xl mx-auto space-y-6 flex-grow font-sans">
         <div className="flex items-center gap-2 text-slate-400 font-mono text-[10px] font-black uppercase tracking-widest border-b border-slate-800 pb-2 text-left"><Layers className="w-4 h-4 text-emerald-400" /> Active Assignment Ledger Streams</div>
 
-        {/* ✅ FIX 2: ZERO LOADING TIMEOUT DELAY LATENCY DELIVERED VIA PRE-FETCH SNAPSHOT RENDERING BLOCKS */}
         {(!tuitionDetails.assignedTutorCallingNumber || tuitionDetails.assignedTutorCallingNumber === "") ? (
           <div className="bg-[#090e18] border-2 border-slate-700 rounded-[28px] p-5 sm:p-6 shadow-2xl text-left select-none space-y-3 animate-in fade-in duration-100">
             <div className="flex items-center gap-2 text-amber-400 font-black uppercase tracking-wider text-xs bg-amber-500/5 border border-amber-500/20 px-3 py-1.5 rounded-xl w-fit">
@@ -200,31 +221,77 @@ function StudentDashboardMainContent() {
         ) : (
           <div className="bg-[#090e18] border-2 border-slate-700 rounded-[28px] p-4 sm:p-6 flex flex-col md:flex-row gap-6 shadow-2xl relative overflow-hidden text-left animate-in duration-200">
 
-            {/* LEFT COMPONENT COLUMN: DEEP METADATA PROPERTY VISIBILITY */}
-            <div className="w-full md:w-[50%] space-y-3.5 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-800/80 pb-4 md:pb-0 md:pr-6 text-left">
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-2">
+            {/* LEFT COMPONENT COLUMN: ONLY VIEWS LOGGED CONTAINER METADATA AND TRIGGER LINKS */}
+            <div className="w-full md:w-[45%] p-4 bg-slate-950/40 border border-slate-850 rounded-[22px] flex flex-col justify-between text-left space-y-4">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 border-b border-slate-900 pb-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                   <h3 className="text-sm font-mono font-black text-white uppercase tracking-wider leading-none">Vetted Deployment Matrix</h3>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-medium text-slate-300 font-sans">
-                  <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl truncate"><span className="text-[8px] font-mono text-slate-500 block uppercase font-bold leading-none mb-0.5">Class Level</span>Class {studentProfile.grade || "10th"} Grade</div>
-                  <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl truncate"><span className="text-[8px] font-mono text-slate-500 block uppercase font-bold leading-none mb-0.5">Regional Sector Hub</span>{studentProfile.area || "City 1"}</div>
-                  <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl truncate"><span className="text-[8px] font-mono text-slate-500 block uppercase font-bold leading-none mb-0.5">Instruction Mode</span>{studentProfile.isOffline ? "🏡 Offline Home class" : "💻 Live Online Session"}</div>
-                  <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl truncate font-bold text-amber-400"><span className="text-[8px] font-mono text-slate-500 block uppercase font-bold leading-none mb-0.5">Assigned Instructor</span>{tuitionDetails.assignedTeacherName || "Vetted Tutor"}</div>
-                  <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl truncate"><span className="text-[8px] font-mono text-slate-500 block uppercase font-bold leading-none mb-0.5">Dialing Contact</span>+91 {tuitionDetails.assignedTutorCallingNumber}</div>
-                  <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl truncate font-black text-emerald-400"><span className="text-[8px] font-mono text-slate-500 block uppercase font-bold leading-none mb-0.5">Monthly Settled Fees</span>₹{(tuitionDetails.feesAmount || studentProfile.budgetPerHour || 0).toLocaleString('en-IN')}/mo</div>
+                <div className="grid grid-cols-1 gap-2 text-[11px] font-medium text-slate-300 font-mono">
+                  <div className="p-2 bg-slate-900/60 border border-slate-850 rounded-xl truncate"><span className="text-[8px] font-sans text-slate-500 block uppercase font-bold leading-none mb-0.5">Assigned Instructor</span><span className="text-amber-400 font-black">{tuitionDetails.assignedTeacherName || "Vetted Tutor"}</span></div>
+                  <div className="p-2 bg-slate-900/60 border border-slate-850 rounded-xl truncate"><span className="text-[8px] font-sans text-slate-500 block uppercase font-bold leading-none mb-0.5">Monthly Settled Fees</span>₹{(tuitionDetails.feesAmount || 0).toLocaleString('en-IN')}/mo</div>
                 </div>
               </div>
 
-              <div className="p-3 bg-slate-950 border border-slate-850 rounded-xl font-sans"><span className="text-[8px] font-mono text-slate-500 uppercase block font-black leading-none mb-1">Residential Coordinates Map Landmark</span><p className="text-xs font-semibold text-slate-200 line-clamp-1">{studentProfile.address} (Landmark: {studentProfile.landmark || "N/A"})</p></div>
+              {/* DUAL HISTORY POPUP LAUNCHER ACTIONS BUTTON LINKS */}
+              <div className="space-y-2 pt-1 font-sans">
+                {continuationStatus === "CONTINUE" && (
+                  <button
+                    type="button"
+                    onClick={() => setInspectedBillingTuition({
+                      startDate: tuitionDetails.startDate,
+                      billingMilestones: billingMilestones
+                    })}
+                    className="w-full h-11 bg-slate-900 border border-slate-800 hover:border-slate-750 text-amber-400 hover:text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer shadow-sm"
+                  >
+                    <IndianRupee className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <span>See Your Payments History</span>
+                  </button>
+                )}
+
+                {/* 🛑 CROSS-DOCUMENT CONTRACT CANCEL TRIGGER BANNER INTERCEPTOR */}
+                {futureStatus === "DROP" ? (
+                  <div className="w-full p-3 bg-rose-500/10 border border-dashed border-rose-500/20 text-rose-400 rounded-xl select-none text-[11px] font-black uppercase text-center tracking-wider flex items-center justify-center gap-1.5 shadow-inner">
+                    <span className="w-3.5 h-3.5 border-2 border-rose-400 border-t-transparent rounded-full animate-spin shrink-0" />
+                    <span>Discontinuation Pending Admin Review</span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmModal({
+                        show: true,
+                        title: "Drop Tuition Assignment?",
+                        desc: "Are you sure you want to flag this active deployment contract as dropped? This updates futureStatus variables live across administrative review panels.",
+                        onConfirm: async () => {
+                          try {
+                            const res = await fetch("/api/tutor/interact?action=TRIGGER_CROSS_DROPOUT", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                tutorId: tuitionDetails.tutorId,
+                                studentId: session?.user?.id || studentProfile._id || tuitionDetails.studentId,
+                                activeTuitionRowId: tuitionDetails._id
+                              })
+                            });
+                            if (res.ok) await syncStudentDashboardMatrix();
+                          } catch (e) { }
+                        }
+                      });
+                    }}
+                    className="w-full h-10 bg-slate-950 border border-rose-500/20 text-rose-400/90 hover:text-white hover:bg-rose-950/40 rounded-xl text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1 transition active:scale-95 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <span>Click to cancel this tuition</span>
+                  </button>
+                )}
+              </div>
             </div>
+            {/* RIGHT COMPONENT COLUMN: LIVE TRIAL PROGRESS MONITOR CHIPS WIDGET */}
+            <div className="w-full md:w-[55%] flex flex-col justify-between space-y-4 font-sans text-left md:pl-2">
 
-            {/* RIGHT COMPONENT COLUMN: LIVE TRIAL PROGRESS MONITOR & REMOVED CRASH SUBTITLES */}
-            <div className="w-full md:w-[50%] flex flex-col justify-between space-y-4 font-sans text-left">
-
-              {/* ✅ FIX 3 & 4: REFACTORED WORKSPACE CHIPS COMPLIANT SOLELY WITH ACTUAL DEMODAYCOUNT */}
               <div className="space-y-2 select-none">
                 <span className="text-[9px] font-mono font-black text-slate-500 uppercase tracking-widest block">3-Day Trial Attendance Progress Tracker:</span>
                 <div className="grid grid-cols-3 gap-2">
@@ -234,12 +301,11 @@ function StudentDashboardMainContent() {
                       <div
                         key={day}
                         className={`h-11 rounded-xl border-2 font-mono text-[10px] font-black uppercase tracking-wider flex flex-col items-center justify-center p-1 text-center leading-none ${isCompletedTick
-                            ? "bg-blue-500/10 border-blue-500/30 text-blue-400"
-                            : "bg-slate-950 border-slate-850 text-slate-600 opacity-40"
+                          ? "bg-blue-500/10 border-blue-500/30 text-blue-400"
+                          : "bg-slate-950 border-slate-850 text-slate-600 opacity-40"
                           }`}
                       >
                         <span className="block font-black">Day {day}</span>
-                        {/* ✅ FIX 4: ADDED THE INLINE SUB-LABEL EXPLAINING CLEAR MARKS STATUS CODES */}
                         <span className="text-[6.5px] font-sans block pt-0.5 font-bold uppercase tracking-tighter">
                           {isCompletedTick ? "Finished ✔" : "Pending ⌛"}
                         </span>
@@ -248,8 +314,7 @@ function StudentDashboardMainContent() {
                   })}
                 </div>
 
-                {/* ✅ FIX 4 SUB-LABEL PROGRESS EXPLAINER CHIPS CHANNELS */}
-                <div className="p-2 bg-slate-950 border border-slate-850 rounded-xl select-none font-sans text-[10px] font-bold text-slate-400 flex items-center gap-1.5 mt-1.5 leading-none">
+                <div className="p-2.5 bg-slate-950 border border-slate-850 rounded-xl select-none font-sans text-[10px] font-bold text-slate-400 flex items-center gap-1.5 mt-1.5 leading-none">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse shrink-0" />
                   <span>Current Progress Mark: </span>
                   <span className="text-white font-black underline">
@@ -261,7 +326,6 @@ function StudentDashboardMainContent() {
                 </div>
               </div>
 
-              {/* ✅ FIX 4 CONTINUATION CHIPS MARKS REMOVED STRANGE SUB-TEXT CONSTRAINTS LOGS */}
               <div className="mt-auto space-y-1.5 font-sans select-none text-left">
                 <span className="text-[9px] font-mono font-black text-slate-500 uppercase tracking-widest block">Deployment Status Details Matrix:</span>
 
@@ -281,6 +345,128 @@ function StudentDashboardMainContent() {
 
           </div>
         )}
+   
+
+        {/* ============================================================================
+            📊 ACADEMIC DASHBOARD CONSOLE MASTER MODULE (GRADED EXAMS HISTORICAL LEDGER)
+            ============================================================================ */}
+                    {/* ============================================================================
+            📋 UPCOMING TESTS DIRECTORY DESK COMPONENT WIDGET (REVERSED DATE ACTIONS)
+            ============================================================================ */}
+        {continuationStatus === "CONTINUE" && (
+          <section className="bg-slate-900 border border-slate-800 p-4 sm:p-5 rounded-[26px] shadow-xl text-left space-y-4 animate-in fade-in">
+            
+            {(() => {
+              // Extract current system date in stable YYYY-MM-DD text string format
+              const tzOffset = new Date().getTimezoneOffset() * 60000;
+              const localISODate = (new Date(Date.now() - tzOffset)).toISOString().split('T')[0];
+
+              // Grab all upcoming tests that have not been evaluated yet
+              const unresolvedTestsList = (tuitionDetails?.onDemandTests || onDemandTests || []).filter(t => !t.isEvaluated);
+
+              return (
+                <>
+                  {/* Top Branding Title Row Header */}
+                  <div className="border-b border-slate-800 pb-2.5 flex justify-between items-center select-none">
+                    <div className="space-y-0.5">
+                      <span className="text-[9px] font-mono font-black text-indigo-400 uppercase tracking-widest block">Cloud Assessment Room</span>
+                      <h3 className="text-base font-black text-white uppercase tracking-tight flex items-center gap-1.5">
+                        <Calendar className="w-4 h-4 text-indigo-400" /> Upcoming Scheduled Test Papers
+                      </h3>
+                    </div>
+                    <span className="text-[10px] font-mono font-bold bg-slate-950 px-2.5 py-0.5 rounded-lg border border-slate-850 text-indigo-400 font-black">
+                      {unresolvedTestsList.length} Pending
+                    </span>
+                  </div>
+
+                  {/* Sole Responsibility Parent Advisory Directive Banner */}
+                  <div className="p-3 bg-indigo-950/30 border border-indigo-500/20 rounded-xl flex items-start gap-2.5 text-xs text-indigo-300 font-medium select-none">
+                    <Info className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
+                    <p className="leading-relaxed font-sans">
+                      <span className="text-white font-black uppercase font-mono text-[10px] block mb-0.5 tracking-wider">⚠️ Crucial Parents Directive Notice:</span>
+                      It is the <span className="text-amber-400 font-black underline">SOLE RESPONSIBILITY</span> of the parent to conduct these examinations strictly under their personal supervision at home. The tutor will collect the solved papers for evaluation and scorecard entry on the <span className="text-white font-bold">next immediate class day</span>.
+                    </p>
+                  </div>
+
+                  {/* LIST DIRECTORY RENDER LOOPS */}
+                  {unresolvedTestsList.length === 0 ? (
+                    <p className="text-xs font-semibold text-slate-500 italic text-center py-4 select-none">
+                      No upcoming chapter tests are currently scheduled by your home educator.
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5 pt-1">
+                      {unresolvedTestsList.map((test, tIdx) => {
+                        // Condition Check A: Local date has met or passed target date
+                        const isLiveOrPast = localISODate >= test.scheduledDate;
+                        
+                        // Condition Check B: Local date is strictly less than target date
+                        const isFutureLocked = localISODate < test.scheduledDate;
+
+                        return (
+                          <div 
+                            key={test._id || tIdx} 
+                            className={`bg-slate-950 border p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs transition-all ${
+                              isFutureLocked ? "opacity-75 border-slate-900" : "opacity-100 border-slate-850"
+                            }`}
+                          >
+                            {/* LEFT COLUMN DATA SUMMARY MAPS */}
+                            <div className="space-y-1 text-left min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-black text-white uppercase tracking-tight truncate max-w-[150px]">{test.subjectName}</span>
+                                <span className={`text-[8px] font-mono px-1.5 py-0.5 rounded uppercase font-bold border ${
+                                  isFutureLocked 
+                                    ? "bg-amber-500/5 border-amber-500/20 text-amber-400 animate-pulse" 
+                                    : "bg-emerald-500/5 border-emerald-500/20 text-emerald-400"
+                                }`}>
+                                  {isFutureLocked ? `📅 Target: ${test.scheduledDate}` : `🔓 Open: Active Now`}
+                                </span>
+                              </div>
+                              <p className="text-slate-400 text-[11px] font-medium truncate max-w-[280px]">
+                                Target Syllabus: <span className="text-slate-200 font-bold font-mono">Chapter {test.chapterName}</span>
+                              </p>
+                            </div>
+
+                            {/* RIGHT PANEL ACTION STATUS CHECKS */}
+                            <div className="flex items-center gap-3 justify-between sm:justify-end shrink-0 select-none">
+                              <span className="text-[10px] font-mono text-slate-500 uppercase font-black">Total: {test.totalMarks || 50} Mks</span>
+                              
+                              {isLiveOrPast ? (
+                                /* ✅ TRUE CONDITION: Today has caught up to or passed the target test date -> Show download action elements */
+                                test.cloudinaryPdfUrl ? (
+                                  <a 
+                                    href={test.cloudinaryPdfUrl} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    className="h-9 px-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-black text-[10px] uppercase tracking-wider rounded-xl flex items-center gap-1 no-underline shadow transition active:scale-95 duration-150"
+                                  >
+                                    <Download className="w-3.5 h-3.5" /> <span>Download Paper</span>
+                                  </a>
+                                ) : (
+                                  <div className="h-9 px-3 bg-slate-900 border border-slate-800 text-slate-500 font-mono text-[9px] uppercase tracking-wider rounded-xl flex items-center gap-1 select-none">
+                                    <Clock className="w-3 h-3 text-slate-600 animate-pulse" /> <span>Paper Preparing</span>
+                                  </div>
+                                )
+                              ) : isFutureLocked ? (
+                                /* ✅ FALSE CONDITION: The test lies strictly in a future calendar day -> Show reminder message */
+                                <div className="h-9 px-4 bg-indigo-950/40 border border-indigo-900/60 text-indigo-300 font-medium text-[10px] uppercase rounded-xl flex items-center justify-center font-sans tracking-wide text-center">
+                                  Scheduled at {test.scheduledDate}, be prepared for your exam
+                                </div>
+                              ) : null}
+                            </div>
+
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
+          </section>
+        )}
+
+
+
         {/* ========================================================
             📝 PROFILE MODIFIER REDIRECT TRIGGER SECTION BLOCK PANEL
             ======================================================== */}
@@ -291,7 +477,6 @@ function StudentDashboardMainContent() {
               <h3 className="text-base font-black text-white uppercase tracking-tight">Want To Change Your Details?</h3>
             </div>
 
-            {/* Clicking this sets errors to blank and presents the modal pre-filled instantly */}
             <button
               type="button"
               onClick={() => { setErrorMessage(""); setShowEditModal(true); }}
@@ -347,7 +532,6 @@ function StudentDashboardMainContent() {
               </button>
             </div>
 
-            {/* ✅ FIX 5: FORM LOADS FULLY PRE-FILLED WITH CURRENT BACKEND ATTRIBUTES AUTOMATICALLY */}
             <div className="space-y-3 font-sans text-xs max-h-[55vh] overflow-y-auto pr-1">
               <div><label className="text-[9px] font-mono font-black uppercase text-slate-500 block mb-1">Parent Full Name</label><input type="text" value={editParentName} onChange={(e) => setEditParentName(e.target.value)} className="w-full h-10 px-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:outline-none" /></div>
 
@@ -378,7 +562,6 @@ function StudentDashboardMainContent() {
               <div><label className="text-[9px] font-mono font-black uppercase text-slate-500 block mb-1">Extra Requirements Summary Note</label><input type="text" value={editExtraRequirement} onChange={(e) => setEditExtraRequirement(e.target.value)} className="w-full h-10 px-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:outline-none" /></div>
             </div>
 
-            {/* ACTION UPDATE ENGINE CONTROLLER FOR SAVING PROFILE */}
             <button
               type="button"
               disabled={isSubmitting || !editParentName.trim() || !editCallingNumber.trim()}
@@ -468,21 +651,7 @@ function StudentDashboardMainContent() {
               </div>
             </div>
 
-            {/* Live Data Aggregation Counters from database schema maps arrays loops */}
-            <div className="grid grid-cols-2 gap-2 text-[9px] font-mono font-black uppercase text-left select-none pt-2">
-              <div className="p-2.5 bg-slate-950 border border-slate-850 rounded-xl text-slate-400">
-                No. of Active Tuitions: <span className="text-white font-bold ml-0.5">{liveTutorDbProfile.activeTuitions?.filter(t => t.continuationStatus === 'CONTINUE').length || 0}</span>
-              </div>
-              <div className="p-2.5 bg-slate-950 border border-slate-850 rounded-xl text-slate-400">
-                No. of Pending Tuitions: <span className="text-white font-bold ml-0.5">{liveTutorDbProfile.pendingTuitions?.length || 0}</span>
-              </div>
-              <div className="p-2.5 bg-slate-950 border border-slate-850 rounded-xl text-orange-400">
-                Commission Unpaid: <span className="text-orange-400 font-bold ml-0.5">{liveTutorDbProfile.activeTuitions?.filter(t => !t.isCommissionPaid).length || 0}</span>
-              </div>
-              <div className="p-2.5 bg-slate-950 border border-slate-850 rounded-xl text-amber-500">
-                Demo Period Count: <span className="text-amber-400 font-bold ml-0.5">{liveTutorDbProfile.activeTuitions?.filter(t => t.continuationStatus === 'PENDING').length || 0}</span>
-              </div>
-            </div>
+           
 
             {/* Core Action Call / Message Buttons Row Section - Linked cleanly with real phone columns */}
             <div className="grid grid-cols-2 gap-3 pt-2 font-sans select-none text-[11px]">
@@ -507,6 +676,7 @@ function StudentDashboardMainContent() {
           </div>
         </div>
       )}
+
 
 
       {/* POPUP D: SUCCESS CONFIRMATION MODAL TOAST NOTIFICATION */}
@@ -535,6 +705,64 @@ function StudentDashboardMainContent() {
             <div className="grid grid-cols-1 gap-2.5 pt-1">
               <a href={`tel:+${adminPhoneNo}`} className="h-11 bg-slate-950 hover:bg-slate-850 border border-slate-800 text-white font-black text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition no-underline shadow-sm active:scale-95"><Phone className="w-4 h-4 text-amber-500 stroke-[2.5]" /> <span>Call Administration</span></a>
               <a href={adminWhatsappUrl} target="_blank" rel="noopener noreferrer" className="h-11 bg-emerald-600/10 hover:bg-emerald-600/20 border border-emerald-500/20 text-emerald-400 font-black text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition no-underline shadow-sm active:scale-95"><MessageSquare className="w-4 h-4 text-emerald-400 fill-emerald-400/10" /> <span>WhatsApp Message</span></a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* POPUP F: LIVE STATEMENT OVERIMPOSED HISTORY POPUP OVERLAY */}
+      {inspectedBillingTuition && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/85 backdrop-blur-md text-left select-none animate-in fade-in duration-100">
+          <div className="w-full max-w-sm bg-slate-900 border-2 border-slate-800 p-5 rounded-3xl shadow-2xl relative space-y-4 font-sans animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <div className="space-y-0.5">
+                <span className="text-[8px] font-mono font-black text-amber-500 uppercase tracking-wider block">Financial Audit Desk Ledger</span>
+                <h3 className="text-sm font-black text-white uppercase tracking-tight truncate max-w-[220px]">💳 Payments Statement history</h3>
+              </div>
+              <button type="button" onClick={() => setInspectedBillingTuition(null)} className="text-slate-500 hover:text-white border border-slate-700 bg-slate-800 rounded-lg p-0.5 transition cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+            <div className="space-y-1.5 select-none max-h-[300px] overflow-y-auto pr-1">
+              <p className="text-[10px] text-slate-500 font-mono pb-1 font-bold">Contract Start Anchor Date: {inspectedBillingTuition.startDate || "N/A"}</p>
+              {!inspectedBillingTuition.billingMilestones || inspectedBillingTuition.billingMilestones.length === 0 ? (
+                <div className="p-6 bg-slate-950 border border-slate-850 text-center text-xs font-bold text-slate-600 rounded-2xl italic">No billing history statements currently generated on database lines.</div>
+              ) : (
+                inspectedBillingTuition.billingMilestones.map((milestone, mIdx) => (
+                  <div key={milestone._id || mIdx} className={`p-3 rounded-xl border font-sans text-xs font-black uppercase tracking-wide flex items-center justify-between shadow-sm transition-all ${milestone.isCommissionPaid ? "bg-emerald-500/5 border-emerald-500/20 text-emerald-400" : "bg-rose-500/5 border-rose-500/20 text-rose-400"}`}>
+                    <div className="flex items-center gap-2">
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${milestone.isCommissionPaid ? "bg-emerald-400 animate-pulse" : "bg-rose-400"}`} />
+                      <span className="truncate max-w-[190px]">{milestone.isCommissionPaid ? `You paid from ${milestone.billingRange || "N/A"}` : `Your fees from ${milestone.billingRange || "N/A"} is not paid`}</span>
+                    </div>
+                    {milestone.isCommissionPaid && <span className="text-[9px] font-mono bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 text-emerald-400 shrink-0 uppercase tracking-wider font-black">Paid ✔</span>}
+                  </div>
+                ))
+              )}
+            </div>
+            <button type="button" onClick={() => setInspectedBillingTuition(null)} className="w-full h-10 bg-slate-950 border border-slate-800 hover:bg-slate-900 rounded-xl text-xs font-black text-slate-400 hover:text-white uppercase tracking-wider cursor-pointer">Close Ledger View</button>
+          </div>
+        </div>
+      )}
+
+      {/* POPUP G: MASTER SYSTEMS CUSTOM OVERACTION CONFIRM INTERCEPTOR */}
+      {confirmModal.show && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm select-none text-center animate-in fade-in duration-100">
+          <div className="w-full max-w-sm bg-slate-900 border-2 border-slate-800 p-5 rounded-3xl shadow-2xl space-y-4 font-sans animate-in zoom-in-95 duration-150">
+            <div className="w-12 h-12 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-2xl flex items-center justify-center mx-auto shadow-inner"><AlertTriangle className="w-6 h-6 text-amber-500 animate-pulse" /></div>
+            <div className="space-y-1">
+              <h3 className="text-base font-black text-white uppercase tracking-wider">{confirmModal.title}</h3>
+              <p className="text-xs text-slate-400 leading-normal font-medium">{confirmModal.desc}</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 pt-1 select-none text-xs">
+              <button
+                type="button"
+                onClick={async () => {
+                  setConfirmModal(prev => ({ ...prev, show: false }));
+                  if (confirmModal.onConfirm) await confirmModal.onConfirm();
+                }}
+                className="h-11 bg-gradient-to-r from-amber-500 to-orange-400 text-slate-950 font-black uppercase tracking-wider rounded-xl cursor-pointer shadow active:scale-95 transition-all text-center flex items-center justify-center"
+              >
+                Yes, Confirm Action
+              </button>
+              <button type="button" onClick={() => setConfirmModal({ show: false, title: "", desc: "", onConfirm: null })} className="h-11 bg-slate-800 text-white font-black uppercase tracking-wider rounded-xl border border-slate-700 hover:bg-slate-700 cursor-pointer shadow active:scale-95 transition-all text-center flex items-center justify-center">No, Cancel</button>
             </div>
           </div>
         </div>

@@ -17,7 +17,7 @@ const UserSchema = new mongoose.Schema({
   },
 
   // ============================================================================
-  // 👨‍🏫 1. TUTOR SERVICE PROFILE SCHEMA PARAMETERS MATRICES
+  // 👨‍🏫 1. TUTOR SERVICE PROFILE PARAMETERS MATRIX
   // ============================================================================
   tutorProfile: {
     fullName: { type: String, default: "" },
@@ -50,18 +50,51 @@ const UserSchema = new mongoose.Schema({
         area: { type: String, default: "" },
         startDate: { type: String, default: "" }, 
         feesAmount: { type: Number, default: 0 }, 
-        
+
         // 📊 Live Pipeline Attendance Progress Tracker Ticks
         demoDayCount: { type: Number, default: 0 }, 
         continuationStatus: { type: String, enum: ['PENDING', 'CONTINUE', 'DROP'], default: 'PENDING' },
-        
-        // 🛡️ Admin Ledger Coordination Nodes
         demoStartDate: { type: String, default: "N/A" },
-        isCommissionPaid: { type: Boolean, default: false }
+
+        // ✅ FUTURE STATUS TRIGGER: Handles dropout handshakes from either side (Default: PENDING)
+        futureStatus: { type: String, enum: ['PENDING', 'DROP'], default: 'PENDING' },
+
+        // ✅ CONTRACT SUBJECTS MUTATOR: Holds selection array of taught subjects (Min 1, Max 3)
+        contractSubjects: { type: [String], default: [] },
+
+        // 💵 THE MONTH-BY-MONTH PLATFORM CUT HISTORICAL LEDGER
+        billingMilestones: [
+          {
+            billingRange: { type: String, default: "" }, // e.g., "15 Jan to 15 Feb"
+            commissionAmount: { type: Number, default: 0 }, // Your 10% platform cut
+            isCommissionPaid: { type: Boolean, default: false }, // 🟢 True / 🔴 False
+            markedPaidAt: { type: Date, default: null }
+          }
+        ],
+
+        // ============================================================================
+        // 📊 🔥 NEW: ON-DEMAND EXAM TRACKING ARRAY MATRIX (IRRESPECTIVE OF DATES)
+        // ============================================================================
+        onDemandTests: [
+          {
+            subjectName: { type: String, required: true },
+            chapterName: { type: String, required: true },
+            scheduledDate: { type: String, required: true }, // Format: YYYY-MM-DD from date input picker
+            
+            // 📊 FACE-TO-FACE UPLOADER DATA KEYS
+            totalMarks: { type: Number, default: 50 },
+            obtainedMarks: { type: Number, default: 0 },
+            teacherRemarks: { type: String, default: "" },
+            
+            // ⚡ TEST LIFECYCLE CONTROLLERS
+            isEvaluated: { type: Boolean, default: false }, // False = shows uploader, True = submitted/disappears
+            uploadedAt: { type: Date, default: null }
+          }
+        ]
       }
     ],
 
-    // 📑 NESTED ARRAY 2: PREMIUM BOOKING applications SECTOR QUEUES
+    // 📑 NESTED ARRAY 2: PREMIUM BOOKING LEADS SECTOR QUEUES
     pendingTuitions: [
       {
         studentId: { type: String, default: "" },
@@ -79,7 +112,7 @@ const UserSchema = new mongoose.Schema({
   },
 
   // ============================================================================
-  // 🎒 2. STUDENT/PARENT ACADEMIC DEMANDS SCHEMA PARAMETERS MATRICES
+  // 🎒 2. STUDENT/PARENT ACADEMIC PARAMETERS MATRIX
   // ============================================================================
   studentProfile: {
     parentName: { type: String, default: "" },
@@ -97,12 +130,9 @@ const UserSchema = new mongoose.Schema({
     extraRequirement: { type: String, default: "" },
     isOffline: { type: Boolean, default: true },
     isFeedDisplayActive: { type: Boolean, default: true }, 
-    
-    // 🛡️ Administrative Checklist Verification Hooks
     isVerified: { type: Boolean, default: false }, 
-    isCommissionPaid: { type: Boolean, default: false }, 
     
-    // 📡 Live Assignment Parameters Node
+    // 📡 Live Dynamic Assignment Parameters Node Tracker
     tuitionDetails: {
       assignedTeacherName: { type: String, default: "No Teacher Assigned Yet" },
       assignedTutorCallingNumber: { type: String, default: "" }, 
@@ -116,5 +146,4 @@ const UserSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
-// Ensures smooth recompilation handles during Next.js Hot Module Replacement reloads
 export default mongoose.models.User || mongoose.model('User', UserSchema);
