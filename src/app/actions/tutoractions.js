@@ -50,7 +50,7 @@ export const initiateTutorTuitionUnlockPayment = async (targetEmail, studentId) 
       reminder_enable: false,
       
       // Points straight back to your unified role branching interceptor engine
-      callback_url: `${process.env.NEXT_PUBLIC_URL || 'http://localhost:3000'}/api/razorpay?role=TUTOR_EXPLORE&email=${encodeURIComponent(tutorEmailPassed)}&roomId=${studentId}`,
+      callback_url: `${process.env.NEXT_PUBLIC_URL || 'https://doorstep-gurukul.vercel.app'}/api/razorpay?role=TUTOR_EXPLORE&email=${encodeURIComponent(tutorEmailPassed)}&roomId=${studentId}`,
       callback_method: "get"
     };
 
